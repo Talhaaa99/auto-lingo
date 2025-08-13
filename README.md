@@ -15,29 +15,33 @@ A modern web application for real-time translation between English, Hindi, and K
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - pnpm (recommended) or npm
 - Sarvam AI API key
 
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone <repository-url>
 cd auto-lingo
 ```
 
 2. Install dependencies:
+
 ```bash
 pnpm install
 ```
 
 3. Configure environment variables:
+
 ```bash
 cp .env.local.example .env.local
 ```
 
 Edit `.env.local` and add your Sarvam AI API key:
+
 ```env
 # Sarvam AI API Configuration
 SARVAM_API_KEY=your_actual_sarvam_api_key_here
@@ -46,6 +50,7 @@ SARVAM_DEFAULT_VOICE=default
 ```
 
 4. Run the development server:
+
 ```bash
 pnpm dev
 ```
@@ -57,13 +62,13 @@ pnpm dev
 This application uses Sarvam AI APIs for all translation and speech processing:
 
 - **Text Translation**: `/v1/translate`
-- **Speech-to-Text**: `/v1/speech-to-text` 
+- **Speech-to-Text**: `/v1/speech-to-text`
 - **Text-to-Speech**: `/v1/text-to-speech`
 
 ### Supported Languages
 
 - English (`en`)
-- Hindi (`hi`) 
+- Hindi (`hi`)
 - Kannada (`kn`)
 - Auto-detect (`auto`)
 
@@ -92,11 +97,11 @@ The application uses a provider pattern for API integration:
 
 ### Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `SARVAM_API_KEY` | Your Sarvam AI API key | Yes |
-| `SARVAM_API_BASE_URL` | Sarvam API base URL | No (defaults to https://api.sarvam.ai) |
-| `SARVAM_DEFAULT_VOICE` | Default voice for TTS | No |
+| Variable               | Description            | Required                               |
+| ---------------------- | ---------------------- | -------------------------------------- |
+| `SARVAM_API_KEY`       | Your Sarvam AI API key | Yes                                    |
+| `SARVAM_API_BASE_URL`  | Sarvam API base URL    | No (defaults to https://api.sarvam.ai) |
+| `SARVAM_DEFAULT_VOICE` | Default voice for TTS  | No                                     |
 
 ## Building for Production
 

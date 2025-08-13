@@ -1,35 +1,42 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Volume2, Copy, RotateCcw } from "lucide-react"
-import { cn } from "@/lib/utils"
-import type { TranslationResult } from "@/lib/api/types"
-import { LANGUAGE_NAMES } from "@/lib/api/types"
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Volume2, Copy, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { TranslationResult } from "@/lib/api/types";
+import { LANGUAGE_NAMES } from "@/lib/api/types";
 
 interface TranslateCardProps {
-  result: TranslationResult | null
-  isLoading: boolean
-  onPlayAudio?: () => void
-  onCopyText?: () => void
-  onRetry?: () => void
-  className?: string
+  result: TranslationResult | null;
+  isLoading: boolean;
+  onPlayAudio?: () => void;
+  onCopyText?: () => void;
+  onRetry?: () => void;
+  className?: string;
 }
 
-export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRetry, className }: TranslateCardProps) {
-  const [isPlaying, setIsPlaying] = useState(false)
+export function TranslateCard({
+  result,
+  isLoading,
+  onPlayAudio,
+  onCopyText,
+  onRetry,
+  className,
+}: TranslateCardProps) {
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const handlePlayAudio = async () => {
     if (onPlayAudio) {
-      setIsPlaying(true)
+      setIsPlaying(true);
       try {
-        await onPlayAudio()
+        await onPlayAudio();
       } finally {
-        setIsPlaying(false)
+        setIsPlaying(false);
       }
     }
-  }
+  };
 
   if (isLoading) {
     return (
@@ -49,7 +56,7 @@ export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRe
           </div>
         </div>
       </Card>
-    )
+    );
   }
 
   if (!result) {
@@ -59,7 +66,7 @@ export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRe
           <p>Translation will appear here</p>
         </div>
       </Card>
-    )
+    );
   }
 
   return (
@@ -73,7 +80,9 @@ export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRe
             </span>
           </div>
           {result.confidence && (
-            <span className="text-xs text-muted-foreground">{Math.round(result.confidence * 100)}% confident</span>
+            <span className="text-xs text-muted-foreground">
+              {Math.round(result.confidence * 100)}% confident
+            </span>
           )}
         </div>
 
@@ -89,7 +98,9 @@ export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRe
         {result.outputText && (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Translation</p>
-            <p className="text-foreground font-medium text-lg">{result.outputText}</p>
+            <p className="text-foreground font-medium text-lg">
+              {result.outputText}
+            </p>
           </div>
         )}
 
@@ -103,20 +114,32 @@ export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRe
               disabled={isPlaying}
               className="bg-transparent"
             >
-              <Volume2 className={cn("h-4 w-4 mr-2", isPlaying && "animate-pulse")} />
+              <Volume2
+                className={cn("h-4 w-4 mr-2", isPlaying && "animate-pulse")}
+              />
               {isPlaying ? "Playing..." : "Play"}
             </Button>
           )}
 
           {result.outputText && onCopyText && (
-            <Button variant="outline" size="sm" onClick={onCopyText} className="bg-transparent">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onCopyText}
+              className="bg-transparent"
+            >
               <Copy className="h-4 w-4 mr-2" />
               Copy
             </Button>
           )}
 
           {onRetry && (
-            <Button variant="outline" size="sm" onClick={onRetry} className="bg-transparent">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRetry}
+              className="bg-transparent"
+            >
               <RotateCcw className="h-4 w-4 mr-2" />
               Retry
             </Button>
@@ -124,5 +147,5 @@ export function TranslateCard({ result, isLoading, onPlayAudio, onCopyText, onRe
         </div>
       </div>
     </Card>
-  )
+  );
 }

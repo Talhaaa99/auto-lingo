@@ -4,135 +4,169 @@ import type {
   SpeechToTextParams,
   TextToSpeechParams,
   TranslationResult,
-} from "../types"
+} from "../types";
 
-const SARVAM_API_KEY = process.env.NEXT_PUBLIC_SARVAM_API_KEY || process.env.SARVAM_API_KEY
-const SARVAM_API_BASE_URL = process.env.NEXT_PUBLIC_SARVAM_API_BASE_URL || process.env.SARVAM_API_BASE_URL || "https://api.sarvam.ai"
+// For client-side access, we need to use NEXT_PUBLIC_ prefix
+const SARVAM_API_KEY = process.env.NEXT_PUBLIC_SARVAM_API_KEY;
 
 // Language code mapping for Sarvam API
 const LANGUAGE_MAP: Record<string, string> = {
-  en: "en",
-  hi: "hi",
-  kn: "kn",
-  auto: "auto"
-}
+  en: "en-IN",
+  hi: "hi-IN",
+  kn: "kn-IN",
+  auto: "auto",
+};
+
+// Helper function to convert audio blob to File object
+const blobToFile = (blob: Blob, filename: string): File => {
+  return new File([blob], filename, { type: blob.type });
+};
+
+// Initialize Sarvam client
+let sarvamClient: any = null;
+
+const getSarvamClient = () => {
+  if (!sarvamClient) {
+    try {
+      const { SarvamAIClient } = require("sarvamai");
+      sarvamClient = new SarvamAIClient({
+        apiSubscriptionKey: SARVAM_API_KEY,
+      });
+      console.log("Sarvam client initialized successfully");
+    } catch (error) {
+      console.error("Failed to initialize Sarvam client:", error);
+      throw new Error("Failed to initialize Sarvam AI client");
+    }
+  }
+  return sarvamClient;
+};
 
 export const sarvamProvider: TranslationProvider = {
   name: "Sarvam AI",
 
   async textToText(params: TextToTextParams): Promise<TranslationResult> {
     if (!SARVAM_API_KEY) {
-      throw new Error("Sarvam API key not configured")
+      throw new Error(
+        "Sarvam API key not configured. Please set NEXT_PUBLIC_SARVAM_API_KEY in your environment variables."
+      );
     }
 
     try {
-      const response = await fetch(`${SARVAM_API_BASE_URL}/v1/translate`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${SARVAM_API_KEY}`,
-        },
-        body: JSON.stringify({
-          text: params.text,
-          source_language: LANGUAGE_MAP[params.from],
-          target_language: LANGUAGE_MAP[params.to],
-        }),
-      })
+      console.log("Making text translation request with:", {
+        input: params.text,
+        source_language_code: LANGUAGE_MAP[params.from],
+        target_language_code: LANGUAGE_MAP[params.to],
+      });
 
-      if (!response.ok) {
-        throw new Error(`Sarvam API error: ${response.status} ${response.statusText}`)
-      }
+      const client = getSarvamClient();
+      const result = await client.text.translate({
+        input: params.text,
+        source_language_code: LANGUAGE_MAP[params.from],
+        target_language_code: LANGUAGE_MAP[params.to],
+      });
 
-      const data = await response.json()
-      
+      console.log("Sarvam text translation success:", result);
+
       return {
         from: params.from,
         to: params.to,
         inputText: params.text,
-        outputText: data.translated_text,
-        confidence: data.confidence || 0.9,
-      }
+        outputText: result.output || result.translated_text || result.text,
+        confidence: result.confidence || 0.9,
+      };
     } catch (error) {
-      console.error("Sarvam text-to-text error:", error)
-      throw error
+      console.error("Sarvam text-to-text error:", error);
+      throw error;
     }
   },
 
   async speechToText(params: SpeechToTextParams): Promise<TranslationResult> {
     if (!SARVAM_API_KEY) {
-      throw new Error("Sarvam API key not configured")
+      throw new Error(
+        "Sarvam API key not configured. Please set NEXT_PUBLIC_SARVAM_API_KEY in your environment variables."
+      );
     }
 
     try {
-      const formData = new FormData()
-      formData.append("audio", params.audioBlob, "audio.wav")
-      formData.append("language", LANGUAGE_MAP[params.from])
+      console.log(
+        "Making speech-to-text request with blob size:",
+        params.audioBlob.size
+      );
 
-      const response = await fetch(`${SARVAM_API_BASE_URL}/v1/speech-to-text`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${SARVAM_API_KEY}`,
-        },
-        body: formData,
-      })
+      // Convert blob to file with proper format
+      const audioFile = blobToFile(params.audioBlob, "audio.wav");
 
-      if (!response.ok) {
-        throw new Error(`Sarvam API error: ${response.status} ${response.statusText}`)
-      }
+      const client = getSarvamClient();
+      const result = await client.speechToText.translate({
+        file: audioFile,
+        // The speech-to-text translate API automatically detects language and translates to English
+      });
 
-      const data = await response.json()
-      
+      console.log("Sarvam speech-to-text success:", result);
+
       return {
         from: params.from,
         to: params.from, // Same language for STT
-        inputText: data.text,
-        confidence: data.confidence || 0.8,
-      }
+        inputText: result.transcript || result.output || result.text,
+        confidence: result.confidence || 0.8,
+      };
     } catch (error) {
-      console.error("Sarvam speech-to-text error:", error)
-      throw error
+      console.error("Sarvam speech-to-text error:", error);
+      throw error;
     }
   },
 
   async textToSpeech(params: TextToSpeechParams): Promise<TranslationResult> {
     if (!SARVAM_API_KEY) {
-      throw new Error("Sarvam API key not configured")
+      throw new Error(
+        "Sarvam API key not configured. Please set NEXT_PUBLIC_SARVAM_API_KEY in your environment variables."
+      );
     }
 
     try {
-      const response = await fetch(`${SARVAM_API_BASE_URL}/v1/text-to-speech`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${SARVAM_API_KEY}`,
-        },
-        body: JSON.stringify({
-          text: params.text,
-          language: LANGUAGE_MAP[params.to],
-          voice: params.voice || process.env.SARVAM_DEFAULT_VOICE || "default",
-        }),
-      })
+      console.log("Making text-to-speech request with:", {
+        text: params.text,
+        target_language_code: LANGUAGE_MAP[params.to],
+      });
 
-      if (!response.ok) {
-        throw new Error(`Sarvam API error: ${response.status} ${response.statusText}`)
+      const client = getSarvamClient();
+      const result = await client.textToSpeech.convert({
+        text: params.text,
+        target_language_code: LANGUAGE_MAP[params.to],
+      });
+
+      console.log("Sarvam text-to-speech success:", result);
+
+      // Handle audio data from the response
+      let audioBlob: Blob;
+      let audioUrl: string;
+
+      if (result.audio) {
+        // If the result contains audio data directly
+        audioBlob = new Blob([result.audio], { type: "audio/wav" });
+        audioUrl = URL.createObjectURL(audioBlob);
+      } else if (result.audio_url) {
+        // If the result contains a URL
+        const audioResponse = await fetch(result.audio_url);
+        audioBlob = await audioResponse.blob();
+        audioUrl = URL.createObjectURL(audioBlob);
+      } else {
+        throw new Error("No audio data received from Sarvam TTS API");
       }
 
-      const audioBlob = await response.blob()
-      const audioUrl = URL.createObjectURL(audioBlob)
-      
       // Play the audio
-      const audio = new Audio(audioUrl)
-      await audio.play()
-      
+      const audio = new Audio(audioUrl);
+      await audio.play();
+
       return {
         from: params.to,
         to: params.to,
         inputText: params.text,
         audioUrl,
-      }
+      };
     } catch (error) {
-      console.error("Sarvam text-to-speech error:", error)
-      throw error
+      console.error("Sarvam text-to-speech error:", error);
+      throw error;
     }
   },
-}
+};

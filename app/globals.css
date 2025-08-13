@@ -131,13 +131,25 @@
   body {
     @apply bg-background text-foreground;
     /* Added subtle dotted road pattern background */
-    background-image: radial-gradient(circle, rgba(0, 126, 51, 0.03) 1px, transparent 1px);
+    background-image: radial-gradient(
+      circle,
+      rgba(0, 126, 51, 0.03) 1px,
+      transparent 1px
+    );
     background-size: 20px 20px;
   }
 
   /* Added funky mode background animation */
   body.funky-mode {
-    background: linear-gradient(45deg, #39ff14 0%, #ff073a 20%, #ffea00 40%, #ff00e4 60%, #00ffff 80%, #ff8300 100%);
+    background: linear-gradient(
+      45deg,
+      #39ff14 0%,
+      #ff073a 20%,
+      #ffea00 40%,
+      #ff00e4 60%,
+      #00ffff 80%,
+      #ff8300 100%
+    );
     background-size: 400% 400%;
     animation: funkyGradient 8s ease infinite;
   }
@@ -156,7 +168,12 @@
 
   /* Enhanced active tab gradient animation */
   .active-tab-gradient {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 50%, var(--primary) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--primary) 0%,
+      var(--accent) 50%,
+      var(--primary) 100%
+    );
     background-size: 200% 200%;
     animation: gradientShift 3s ease infinite;
   }
@@ -178,12 +195,9 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      var(--primary) /
-      10 25%,
-      var(--accent) /
-      15 50%,
-      var(--primary) /
-      10 75%,
+      var(--primary) / 10 25%,
+      var(--accent) / 15 50%,
+      var(--primary) / 10 75%,
       transparent 100%
     );
     background-size: 300% 100%;
@@ -210,7 +224,15 @@
     content: "";
     position: absolute;
     inset: -2px;
-    background: linear-gradient(45deg, #39ff14, #ff073a, #ffea00, #ff00e4, #00ffff, #ff8300);
+    background: linear-gradient(
+      45deg,
+      #39ff14,
+      #ff073a,
+      #ffea00,
+      #ff00e4,
+      #00ffff,
+      #ff8300
+    );
     background-size: 400% 400%;
     border-radius: inherit;
     z-index: -1;
@@ -241,7 +263,11 @@
     transform: translateX(-50%);
     width: 0;
     height: 4px;
-    background: linear-gradient(90deg, var(--rickshaw-green), var(--rickshaw-yellow));
+    background: linear-gradient(
+      90deg,
+      var(--rickshaw-green),
+      var(--rickshaw-yellow)
+    );
     border-radius: 2px;
     animation: underlineExpand 0.8s ease-out forwards;
   }
